@@ -1,0 +1,119 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.preprocessing import StandardScaler, MinMaxScaler
+
+df = pd.read_csv("Student_Performance.csv")
+
+print("Original Dataset:")
+print(df.head())
+
+print("\nDataset Shape:")
+print(df.shape)
+
+numerical_features = [
+    "Study_Hours",
+    "Attendance",
+    "Previous_Score"
+]
+
+X = df[numerical_features]
+
+print("\nNumerical Features:")
+print(X.head())
+
+
+scaler = StandardScaler()
+
+standardized_data = scaler.fit_transform(X)
+
+standardized_df = pd.DataFrame(
+    standardized_data,
+    columns=numerical_features
+)
+
+print("\nStandardized Data:")
+print(standardized_df.head())
+
+
+normalizer = MinMaxScaler()
+
+normalized_data = normalizer.fit_transform(X)
+
+normalized_df = pd.DataFrame(
+    normalized_data,
+    columns=numerical_features
+)
+
+print("\nNormalized Data:")
+print(normalized_df.head())
+
+categorical_features = [
+    "Gender",
+    "Parental_Education",
+    "Internet_Access",
+    "Extracurricular"
+]
+
+dummy_df = pd.get_dummies(
+    df[categorical_features],
+    dtype=int
+)
+
+print("\nDummified Data:")
+print(dummy_df.head())
+
+final_df = pd.concat(
+    [standardized_df, dummy_df, df[["Final_Score"]]],
+    axis=1
+)
+
+print("\nFinal Processed Dataset:")
+print(final_df.head())
+
+print("\nFinal Dataset Shape:")
+print(final_df.shape)
+
+
+plt.figure(figsize=(10, 5))
+
+plt.subplot(1, 2, 1)
+X.boxplot()
+plt.title("Before Standardization")
+plt.xticks(rotation=45)
+
+plt.subplot(1, 2, 2)
+standardized_df.boxplot()
+plt.title("After Standardization")
+plt.xticks(rotation=45)
+
+plt.tight_layout()
+plt.show()
+
+
+plt.figure(figsize=(8, 5))
+
+normalized_df.boxplot()
+plt.title("Normalized Features")
+plt.ylabel("Values")
+
+plt.tight_layout()
+plt.show()
+
+
+dummy_df.sum().plot(
+    kind="bar",
+    figsize=(10, 5)
+)
+
+plt.title("Distribution of Dummy Variables")
+plt.xlabel("Categorical Features")
+plt.ylabel("Count")
+plt.xticks(rotation=45)
+
+plt.tight_layout()
+plt.show()
+
+
+print("\nFeature Scaling and Dummification Completed Successfully!")
