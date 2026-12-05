@@ -1,0 +1,134 @@
+import pandas as pd
+import numpy as np
+
+df = pd.read_csv("Employee_data.csv")
+
+print("CSV Dataset:")
+print(df)
+
+df.to_json("Employee Data.json", orient="records", indent=4)
+
+json_df = pd.read_json("Employee Data.json")
+
+print("\nJSON Dataset:")
+print(json_df)
+
+print("\nShape of Dataset:")
+print(df.shape)
+
+
+print("\nStatistical Description:")
+print(df.describe())
+
+
+print("\nAge Greater Than 25:")
+print(df[df["Age"] > 25])
+
+
+print("\nAge Greater Than 25 and Salary Greater Than 30000:")
+print(df[(df["Age"] > 25) & (df["Monthly_Salary"] > 30000)])
+
+
+df["Gender"] = df["Gender"].replace("F", "Female")
+
+print("\nAfter Replacing Values:")
+print(df)
+
+df["Gender"] = df["Gender"].replace("Female", "Woman")
+
+print("\nFemale Replaced With Woman:")
+print(df)
+
+
+df.rename(columns={"Salary": "Income"}, inplace=True)
+
+print("\nRenamed Column:")
+print(df)
+
+print("\nMinimum Age:", df["Age"].min())
+print("Maximum Age:", df["Age"].max())
+print("Total Income:", df["Monthly_Salary"].sum())
+print("Average Age:", df["Age"].mean())
+print("Count:", df["Age"].count())
+
+
+print("\nUnique Gender Values:")
+print(df["Gender"].unique())
+
+print("\nNumber of Unique Values:")
+print(df["Gender"].nunique())
+
+
+print("\nMissing Values:")
+print(df.isnull().sum())
+
+
+df_mcar = df.copy()
+df_mcar.loc[0, "Age"] = np.nan
+
+print("\nMCAR:")
+print(df_mcar.isnull().sum())
+
+df_mar = df.copy()
+df_mar.loc[df_mar["Gender"] == "Woman", "Age"] = np.nan
+
+print("\nMAR:")
+print(df_mar.isnull().sum())
+
+
+df_mnar = df.copy()
+df_mnar.loc[df_mnar["Age"] > 40, "Age"] = np.nan
+
+print("\nMNAR:")
+print(df_mnar.isnull().sum())
+
+
+df["Age"] = df["Age"].fillna(df["Age"].mean())
+
+print("\nAfter Simple Imputation:")
+print(df)
+
+
+df["Age"] = df["Age"].ffill()
+
+print("\nForward Filling:")
+print(df["Age"])
+
+df["Age_Missing"] = df["Age"].isnull().astype(int)
+
+print("\nMissingness Indicator:")
+print(df[["Age", "Age_Missing"]])
+
+
+df_column = df.drop(columns=["Age_Missing"])
+
+print("\nAfter Deleting Column:")
+print(df_column)
+
+df_row = df.dropna()
+
+print("\nAfter Deleting Rows:")
+print(df_row)
+
+print("\nGrouping By Gender:")
+print(df.groupby("Gender")["Monthly_Salary"].mean())
+
+print("\nSorting By Age:")
+print(df.sort_values(by="Age"))
+
+Q1 = df["Monthly_Salary"].quantile(0.25)
+Q3 = df["Monthly_Salary"].quantile(0.75)
+
+IQR = Q3 - Q1
+
+lower = Q1 - 1.5 * IQR
+upper = Q3 + 1.5 * IQR
+
+df["Monthly_Salary"] = df["Monthly_Salary"].clip(lower, upper)
+
+print("\nAfter Handling Outliers:")
+print(df)
+
+
+print("\nFinal Preprocessed Dataset:")
+print(df)
